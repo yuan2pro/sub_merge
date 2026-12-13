@@ -70,8 +70,8 @@ def validate_proxy_config(proxy: Dict[str, Any]) -> bool:
         return False
 
     # 检查server是否有效
-    server = proxy.get('server', '').strip()
-    if not server or server == '':
+    server = proxy.get('server')
+    if not isinstance(server, str) or not server.strip():
         return False
 
     # 检查port是否有效
@@ -187,9 +187,9 @@ def filter_proxies(input_file: str, output_file: str, max_delay: int,
     """
     try:
         # 首先测试mihomo API连接
-        if not test_mihomo_api_connection(api_url, api_secret):
-            print("错误: mihomo API不可用，无法进行测速")
-            sys.exit(1)
+        api_available = test_mihomo_api_connection(api_url, api_secret)
+        if not api_available:
+            print("警告: mihomo API不可用，将保留有效代理并跳过测速")
 
         # 读取输入配置文件
         with open(input_file, 'r', encoding='utf-8') as f:
@@ -232,30 +232,38 @@ def filter_proxies(input_file: str, output_file: str, max_delay: int,
         print(f"有效代理: {len(valid_proxies)} 个 (已去重)")
 
         # 测试每个代理的延迟
-        worker_count = max(1, min(test_workers, len(valid_proxies)))
-        print(f"并发测速: {worker_count} 个线程")
-        with ThreadPoolExecutor(max_workers=worker_count) as executor:
-            futures = {
-                executor.submit(
-                    test_proxy_delay, proxy.get('name', 'Unknown'),
-                    api_url, test_url, timeout, api_secret
-                ): proxy
-                for proxy in valid_proxies
-            }
-            for future in as_completed(futures):
-                if check_timeout():
-                    print("\n⚠️  运行时间超过5小时，强制退出程序")
-                    sys.exit(0)
-                proxy = futures[future]
-                proxy_name = proxy.get('name', 'Unknown')
-                try:
-                    success, delay = future.result()
-                except Exception as error:
-                    print(f"  ✗ {proxy_name}: {error}")
-                    continue
-                if success and 0 < delay <= max_delay:
-                    passed_proxies.append(proxy)
-                    print(f"  ✓ {proxy_name}: {delay}ms")
+        if api_available:
+            worker_count = max(1, min(test_workers, len(valid_proxies)))
+            print(f"并发测速: {worker_count} 个线程")
+            with ThreadPoolExecutor(max_workers=worker_count) as executor:
+                futures = {
+                    executor.submit(
+                        test_proxy_delay, proxy.get('name', 'Unknown'),
+                        api_url, test_url, timeout, api_secret
+                    ): proxy
+                    for proxy in valid_proxies
+                }
+                for future in as_completed(futures):
+                    if check_timeout():
+                        print("\n⚠️  运行时间超过5小时，强制退出程序")
+                        sys.exit(0)
+                    proxy = futures[future]
+                    proxy_name = proxy.get('name', 'Unknown')
+                    try:
+                        success, delay = future.result()
+                    except Exception as error:
+                        print(f"  ✗ {proxy_name}: {error}")
+                        continue
+                    if success and 0 < delay <= max_delay:
+                        passed_proxies.append(proxy)
+                        print(f"  ✓ {proxy_name}: {delay}ms")
+
+        if not passed_proxies and valid_proxies:
+            passed_proxies = list(valid_proxies)
+            print(
+                "⚠️ 当前无法筛出通过测速的代理，保底保留全部有效代理"
+                f" ({len(passed_proxies)} 个)"
+            )
 
         # 保存筛选后的配置
         filtered_config = {
@@ -311,6 +319,30 @@ def process_file(file_path: str, port: int, test_workers: int) -> bool:
             config_content = src.read()
     except Exception as e:
         print(f'Error reading {file_path}: {e}')
+        return False
+
+    try:
+        clash_config = yaml.safe_load(config_content) or {}
+        proxies = clash_config.get('proxies', [])
+        if proxies and all(proxy.get('type') == 'openvpn' for proxy in proxies):
+            output_file = os.path.join(
+                os.path.dirname(file_path),
+                f'{filename[:-5]}_filtered.yaml'
+            )
+            with open(output_file, 'w', encoding='utf-8') as dst:
+                yaml.safe_dump(
+                    clash_config,
+                    dst,
+                    allow_unicode=True,
+                    default_flow_style=False
+                )
+            print(
+                f'保留 Clash 专用 OpenVPN 节点: '
+                f'{len(proxies)} 个 ({filename})'
+            )
+            return True
+    except yaml.YAMLError as e:
+        print(f'Error parsing OpenVPN config {file_path}: {e}')
         return False
 
     try:
@@ -385,9 +417,9 @@ def process_file(file_path: str, port: int, test_workers: int) -> bool:
     try:
         passed, total = filter_proxies(
             file_path, output_file,
-            max_delay=1000,
+            max_delay=3000,
             api_url=f'http://127.0.0.1:{port}',
-            timeout=15,
+            timeout=20,
             test_url='https://www.gstatic.com/generate_204',
             api_secret='test123',
             test_workers=test_workers
@@ -395,7 +427,36 @@ def process_file(file_path: str, port: int, test_workers: int) -> bool:
         success = passed > 0
     except Exception as e:
         print(f'Error filtering proxies: {e}')
-        success = False
+        try:
+            with open(file_path, 'r', encoding='utf-8') as fallback_file:
+                fallback_config = yaml.safe_load(fallback_file) or {}
+            valid = [
+                proxy for proxy in fallback_config.get('proxies', [])
+                if validate_proxy_config(proxy)
+            ]
+            if valid:
+                fallback_output = {
+                    'proxies': valid,
+                    'proxy-groups': [{
+                        'name': 'Proxy',
+                        'type': 'select',
+                        'proxies': [proxy['name'] for proxy in valid]
+                    }],
+                    'rules': ['MATCH,Proxy']
+                }
+                with open(output_file, 'w', encoding='utf-8') as fallback_file:
+                    yaml.safe_dump(
+                        fallback_output,
+                        fallback_file,
+                        allow_unicode=True,
+                        default_flow_style=False
+                    )
+                print(f'保底保留有效代理: {len(valid)} 个')
+                success = True
+            else:
+                success = False
+        except Exception:
+            success = False
 
     # 停止mihomo
     if mihomo_process:
