@@ -6,6 +6,17 @@ import yaml
 # 日志输出
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(lineno)d - %(message)s')
 
+
+def normalize_singbox_fingerprint(proxy):
+    fingerprint = proxy.get('client-fingerprint')
+    if isinstance(fingerprint, str) and fingerprint.lower() == 'unsafe':
+        logging.warning(
+            "Removing unsupported sing-box fingerprint 'unsafe' from proxy %r",
+            proxy.get('name')
+        )
+        proxy.pop('client-fingerprint')
+
+
 def merge_proxies(directory, output_file):
     all_proxies = []
     seen_names = set()  # 用于存储已经遇到的代理名称
@@ -21,6 +32,7 @@ def merge_proxies(directory, output_file):
                 if 'proxies' in data:
                     for proxy in data['proxies']:
                         if proxy['name'] not in seen_names and proxy['server'] not in seen_servers:  # 检查代理名称是否已经存在
+                            normalize_singbox_fingerprint(proxy)
                             all_proxies.append(proxy)
                             seen_names.add(proxy['name'])  # 将新的代理名称添加到集合中
                             seen_servers.add(proxy['server'])
