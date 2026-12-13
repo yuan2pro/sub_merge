@@ -53,6 +53,16 @@ jobs:
           python ./url_update.py
           python ./gen_yaml.py
 
+      - name: generate VPN Gate nodes
+        run: |
+          git clone --depth 1 https://github.com/erick-hj010/vpngate-auto-sub.git /tmp/vpngate-auto-sub
+          python3 /tmp/vpngate-auto-sub/scripts/build_clash.py \
+            --country JP,KR \
+            --tcp-only \
+            --top-n 8 \
+            --min-main 3 \
+            --out sub/vpngate_auto.yaml
+
       - name: Go Cache Modules
         uses: actions/cache@v3
         with:
