@@ -69,6 +69,15 @@ def normalize_fingerprints(value, context_tag=None):
             value.pop('utls')
             logging.warning("Removed unsupported uTLS fingerprint 'unsafe' from %r", context_tag)
             changed = True
+        download_detour = value.pop('download_detour', None)
+        if download_detour is not None:
+            http_client = value.get('http_client')
+            if isinstance(http_client, dict):
+                http_client.setdefault('detour', download_detour)
+            elif http_client is None:
+                value['http_client'] = {'detour': download_detour}
+            logging.warning("Migrated legacy download_detour to http_client.detour from %r", context_tag)
+            changed = True
         for child in value.values():
             changed = normalize_fingerprints(child, context_tag) or changed
     elif isinstance(value, list):
