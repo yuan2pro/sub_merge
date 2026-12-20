@@ -1,0 +1,395 @@
+{
+    "dns": {
+        "final": "proxyDns",
+        "rules": [
+            {
+                "clash_mode": "direct",
+                "server": "localDns"
+            },
+            {
+                "clash_mode": "global",
+                "server": "proxyDns"
+            },
+            {
+                "rule_set": "geosite-cn",
+                "server": "localDns"
+            },
+            {
+                "rule_set": "geosite-geolocation-!cn",
+                "server": "proxyDns"
+            }
+        ],
+        "servers": [
+            {
+                "detour": "🚀 节点选择",
+                "domain_resolver": "localDns",
+                "server": "dns.google",
+                "tag": "proxyDns",
+                "type": "https"
+            },
+            {
+                "server": "223.5.5.5",
+                "tag": "localDns",
+                "type": "tcp"
+            }
+        ]
+    },
+    "experimental": {
+        "cache_file": {
+            "enabled": true
+        },
+        "clash_api": {
+            "default_mode": "Rule",
+            "external_controller": "127.0.0.1:9090",
+            "external_ui": "ui",
+            "external_ui_download_detour": "🚀 节点选择",
+            "external_ui_download_url": "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
+        }
+    },
+    "inbounds": [
+        {
+            "address": [
+                "172.19.0.1/30"
+            ],
+            "auto_route": true,
+            "mtu": 9000,
+            "strict_route": true,
+            "type": "tun"
+        }
+    ],
+    "log": {
+        "disabled": false,
+        "level": "info",
+        "timestamp": true
+    },
+    "ntp": {
+        "enabled": true,
+        "interval": "30m0s",
+        "server": "time.apple.com",
+        "server_port": 123
+    },
+    "outbounds": [
+        {
+            "password": "pLBgZ2mOWDopvTI6CUWu5ZkI",
+            "server": "2.26.204.46",
+            "server_port": 31003,
+            "tag": "🇭🇰 D🔴🇭🇰hos[📺]_dokng.com_f050c4a1",
+            "type": "socks",
+            "network": "tcp"
+        },
+        {
+            "server": "64.204.147.87",
+            "server_port": 11371,
+            "tag": "🇩🇪 美国 383",
+            "tls": {
+                "enabled": true,
+                "server_name": "64.204.147.87",
+                "insecure": true
+            },
+            "type": "vmess",
+            "security": "auto",
+            "uuid": "5c040f1d-45db-43bd-8d46-e4950e433735"
+        },
+        {
+            "default": "🗽 自动",
+            "interrupt_exist_connections": false,
+            "outbounds": [
+                "🗽 自动",
+                "🌏 亚洲",
+                "🌎 美洲",
+                "🌍 欧洲",
+                "🟢 直连"
+            ],
+            "tag": "🚀 节点选择",
+            "type": "selector"
+        },
+        {
+            "default": "🗽 自动",
+            "interrupt_exist_connections": true,
+            "outbounds": [
+                "🗽 自动",
+                "🌎 美洲",
+                "🌍 欧洲"
+            ],
+            "tag": "🤖 AI",
+            "type": "selector"
+        },
+        {
+            "default": "🟢 直连",
+            "interrupt_exist_connections": true,
+            "outbounds": [
+                "🟢 直连",
+                "🚀 节点选择"
+            ],
+            "tag": "🍎 苹果",
+            "type": "selector"
+        },
+        {
+            "default": "🚀 节点选择",
+            "interrupt_exist_connections": false,
+            "outbounds": [
+                "🟢 直连",
+                "🚀 节点选择"
+            ],
+            "tag": "🐟 漏网之鱼",
+            "type": "selector"
+        },
+        {
+            "interrupt_exist_connections": false,
+            "interval": "10m0s",
+            "outbounds": [
+                "🇭🇰 D🔴🇭🇰hos[📺]_dokng.com_f050c4a1",
+                "🇩🇪 美国 383"
+            ],
+            "tag": "🗽 自动",
+            "tolerance": 50,
+            "type": "urltest",
+            "url": "https://www.google.com/generate_204"
+        },
+        {
+            "interrupt_exist_connections": false,
+            "interval": "10m0s",
+            "outbounds": [
+                "🇭🇰 D🔴🇭🇰hos[📺]_dokng.com_f050c4a1"
+            ],
+            "tag": "🌏 亚洲",
+            "tolerance": 50,
+            "type": "urltest",
+            "url": "https://www.google.com/generate_204"
+        },
+        {
+            "interrupt_exist_connections": false,
+            "interval": "10m0s",
+            "outbounds": [],
+            "tag": "🌎 美洲",
+            "tolerance": 50,
+            "type": "urltest",
+            "url": "https://www.google.com/generate_204"
+        },
+        {
+            "interrupt_exist_connections": false,
+            "interval": "10m0s",
+            "outbounds": [
+                "🇩🇪 美国 383"
+            ],
+            "tag": "🌍 欧洲",
+            "tolerance": 50,
+            "type": "urltest",
+            "url": "https://www.google.com/generate_204"
+        },
+        {
+            "tag": "🟢 直连",
+            "type": "direct"
+        }
+    ],
+    "route": {
+        "auto_detect_interface": true,
+        "default_domain_resolver": "localDns",
+        "final": "🐟 漏网之鱼",
+        "rule_set": [
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-geolocation-!cn",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-cn",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-google",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-google.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-apple",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-apple.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-adblockplus",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-adblockplus.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "geosite-adguard",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-adguard.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "YouTube",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/YouTube.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "OpenAI",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/OpenAI.srs"
+            },
+            {
+                "format": "source",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "TikTok",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/TikTok.json"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "Telegram",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Telegram.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "Twitter",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Twitter.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "Netflix",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Netflix.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "GFW",
+                "type": "remote",
+                "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/gfw.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "ai",
+                "type": "remote",
+                "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/ai.srs"
+            },
+            {
+                "format": "binary",
+                "http_client": {
+                    "detour": "🟢 直连"
+                },
+                "tag": "ads",
+                "type": "remote",
+                "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/ads.srs"
+            }
+        ],
+        "rules": [
+            {
+                "action": "hijack-dns",
+                "protocol": "dns"
+            },
+            {
+                "clash_mode": "direct",
+                "outbound": "🟢 直连"
+            },
+            {
+                "clash_mode": "global",
+                "outbound": "🚀 节点选择"
+            },
+            {
+                "ip_is_private": true,
+                "outbound": "🟢 直连"
+            },
+            {
+                "outbound": "🍎 苹果",
+                "rule_set": "geosite-apple"
+            },
+            {
+                "outbound": "🤖 AI",
+                "rule_set": [
+                    "OpenAI",
+                    "ai"
+                ]
+            },
+            {
+                "action": "reject",
+                "protocol": "quic"
+            },
+            {
+                "action": "reject",
+                "rule_set": [
+                    "geosite-adblockplus",
+                    "geosite-adguard",
+                    "ads"
+                ]
+            },
+            {
+                "outbound": "🚀 节点选择",
+                "rule_set": [
+                    "GFW",
+                    "TikTok",
+                    "Telegram",
+                    "Netflix"
+                ]
+            },
+            {
+                "outbound": "🟢 直连",
+                "rule_set": "geosite-cn"
+            },
+            {
+                "mode": "and",
+                "outbound": "🚀 节点选择",
+                "rules": [
+                    {
+                        "rule_set": "geosite-geolocation-!cn"
+                    },
+                    {
+                        "invert": true,
+                        "rule_set": "geosite-cn"
+                    }
+                ],
+                "type": "logical"
+            }
+        ]
+    }
+}
