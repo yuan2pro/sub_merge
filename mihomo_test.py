@@ -17,7 +17,6 @@ mihomo_test.py - 使用mihomo API测试代理节点延迟并筛选可用节点
 """
 
 import argparse
-import multiprocessing
 import os
 import signal
 import subprocess
@@ -33,6 +32,7 @@ import yaml
 # 全局超时标志
 timeout_occurred = False
 start_time = None
+MAX_MIHOMO_PROCESSES = 10
 
 
 def timeout_handler(signum, frame):
@@ -494,10 +494,12 @@ def parallel_filter_proxies(directory: str, test_workers: int = 32) -> int:
         print('No YAML files found')
         return 0
 
-    cpu_count = multiprocessing.cpu_count()
-    max_processes = min(cpu_count, len(yaml_files))
+    max_processes = min(MAX_MIHOMO_PROCESSES, len(yaml_files))
 
-    print(f'Starting {max_processes} parallel mihomo processes for {len(yaml_files)} files...')
+    print(
+        f'Starting {max_processes} parallel mihomo processes '
+        f'(maximum {MAX_MIHOMO_PROCESSES}) for {len(yaml_files)} files...'
+    )
 
     # 分配端口 (9090 起始，避免与其他服务冲突)
     base_port = 9090

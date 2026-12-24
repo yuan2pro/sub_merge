@@ -90,6 +90,14 @@ def normalize_config(config):
     outbounds = config.get('outbounds', [])
     wireguard_outbounds = [item for item in outbounds if item.get('type') == 'wireguard']
     changed = False
+    for outbound in outbounds:
+        if outbound.get('type') == 'hysteria' and 'password' in outbound:
+            if 'auth_str' not in outbound:
+                outbound['auth_str'] = outbound['password']
+            outbound.pop('password')
+            logging.warning("Migrated legacy Hysteria password from %r to auth_str", outbound.get('tag'))
+            changed = True
+
     if wireguard_outbounds:
         config['outbounds'] = [item for item in outbounds if item.get('type') != 'wireguard']
         config.setdefault('endpoints', []).extend(
