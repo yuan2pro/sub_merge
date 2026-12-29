@@ -83,6 +83,17 @@ class NormalizeSingboxTests(unittest.TestCase):
                 executor_class.assert_called_once_with(max_workers=expected_workers)
                 self.assertEqual(result, file_count)
 
+    def test_http_client_migrates_back_to_download_detour(self):
+        config = {'route': {'rule_set': [{
+            'tag': 'geosite-cn',
+            'http_client': {'detour': 'direct'},
+        }]}}
+
+        self.assertTrue(normalize_config(config))
+        rule_set = config['route']['rule_set'][0]
+        self.assertEqual(rule_set['download_detour'], 'direct')
+        self.assertNotIn('http_client', rule_set)
+
     def test_template_uses_urltest_without_duplicate_load_balancing_group(self):
         template_path = Path(__file__).with_name('singbox.json')
         template = json.loads(template_path.read_text(encoding='utf-8'))

@@ -1,7 +1,7 @@
 {
   "log": {
     "disabled": false,
-    "level": "info",
+    "level": "warn",
     "timestamp": true
   },
   "dns": {
@@ -37,7 +37,8 @@
         "server": "proxyDns"
       }
     ],
-    "final": "proxyDns"
+    "final": "proxyDns",
+    "strategy": "prefer_ipv4"
   },
   "inbounds": [
     {
@@ -65,7 +66,8 @@
         "🌏 亚洲",
         "🌎 美洲",
         "🌍 欧洲",
-        "🟢 直连"
+        "🟢 直连",
+        "include: .*"
       ],
       "default": "🗽 自动",
       "interrupt_exist_connections": false
@@ -76,7 +78,8 @@
       "outbounds": [
         "🗽 自动",
         "🌎 美洲",
-        "🌍 欧洲"
+        "🌍 欧洲",
+        "🚀 节点选择"
       ],
       "default": "🗽 自动",
       "interrupt_exist_connections": true
@@ -107,8 +110,9 @@
       "outbounds": [
         "exclude: 🟢 直连|🇨🇳|cn|中"
       ],
-      "url": "https://www.google.com/generate_204",
-      "interval": "10m0s",
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "30m0s",
+      "idle_timeout": "30m0s",
       "tolerance": 50,
       "interrupt_exist_connections": false
     },
@@ -118,8 +122,9 @@
       "outbounds": [
         "include: 🇭🇰|🇸🇬|🇹🇼|🇻🇳|🇮🇳|🇲🇴|🇰🇷|🇯🇵|🇹🇭"
       ],
-      "url": "https://www.google.com/generate_204",
-      "interval": "10m0s",
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "30m0s",
+      "idle_timeout": "30m0s",
       "tolerance": 50,
       "interrupt_exist_connections": false
     },
@@ -129,8 +134,9 @@
       "outbounds": [
         "include: us|US|CA|🇺🇲|🇺🇸|🇨🇦|🇧🇷|🇲🇽|🇦🇺|🇳🇿"
       ],
-      "url": "https://www.google.com/generate_204",
-      "interval": "10m0s",
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "30m0s",
+      "idle_timeout": "30m0s",
       "tolerance": 50,
       "interrupt_exist_connections": false
     },
@@ -138,10 +144,11 @@
       "tag": "🌍 欧洲",
       "type": "urltest",
       "outbounds": [
-        "include: 🇪🇺|🇪🇸|🇫🇷|🇩🇪|🇬🇧|🇺🇦|🇷🇺|🇮🇹|🇱🇺|🇳🇴|🇮🇹|🇳🇱|🇧🇿|🇸🇪|🇨🇭|🇷🇴"
+        "include: 🇪🇺|🇪🇸|🇫🇷|🇩🇪|🇬🇧|🇺🇦|🇷🇺|🇮🇹|🇱🇺|🇳🇴|🇳🇱|🇧🇿|🇸🇪|🇨🇭|🇷🇴"
       ],
-      "url": "https://www.google.com/generate_204",
-      "interval": "10m0s",
+      "url": "http://www.gstatic.com/generate_204",
+      "interval": "30m0s",
+      "idle_timeout": "30m0s",
       "tolerance": 50,
       "interrupt_exist_connections": false
     },
@@ -153,6 +160,9 @@
   "route": {
     "default_domain_resolver": "localDns",
     "rules": [
+      {
+        "action": "sniff"
+      },
       {
         "protocol": "dns",
         "action": "hijack-dns"
@@ -174,10 +184,7 @@
         "outbound": "🍎 苹果"
       },
       {
-        "rule_set": [
-          "OpenAI",
-          "ai"
-        ],
+        "rule_set": "OpenAI",
         "outbound": "🤖 AI"
       },
       {
@@ -185,11 +192,7 @@
         "action": "reject"
       },
       {
-        "rule_set": [
-          "geosite-adblockplus",
-          "geosite-adguard",
-          "ads"
-        ],
+        "rule_set": "geosite-category-ads-all",
         "action": "reject"
       },
       {
@@ -197,12 +200,19 @@
           "GFW",
           "TikTok",
           "Telegram",
-          "Netflix"
+          "Netflix",
+          "YouTube",
+          "Twitter",
+          "geosite-google"
         ],
         "outbound": "🚀 节点选择"
       },
       {
         "rule_set": "geosite-cn",
+        "outbound": "🟢 直连"
+      },
+      {
+        "rule_set": "geoip-cn",
         "outbound": "🟢 直连"
       },
       {
@@ -225,136 +235,105 @@
         "type": "remote",
         "tag": "geosite-geolocation-!cn",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-geolocation-!cn.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-!cn.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "geosite-cn",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-cn.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
+      },
+      {
+        "type": "remote",
+        "tag": "geoip-cn",
+        "format": "binary",
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geoip@rule-set/geoip-cn.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "geosite-google",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-google.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "geosite-apple",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-apple.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-apple.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
-        "tag": "geosite-adblockplus",
+        "tag": "geosite-category-ads-all",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-adblockplus.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
-      },
-      {
-        "type": "remote",
-        "tag": "geosite-adguard",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-adguard.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-category-ads-all.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "YouTube",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/YouTube.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/YouTube.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "OpenAI",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/OpenAI.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/OpenAI.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "TikTok",
         "format": "source",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/TikTok.json",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/TikTok.json",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "Telegram",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Telegram.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/Telegram.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "Twitter",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Twitter.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/Twitter.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "Netflix",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/Netflix.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/Netflix.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       },
       {
         "type": "remote",
         "tag": "GFW",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/Toperlock/sing-box-geosite/main/rule/gfw.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
-      },
-      {
-        "tag": "ai",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/ai.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
-      },
-      {
-        "tag": "ads",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/ads.srs",
-        "http_client": {
-          "detour": "🟢 直连"
-        }
+        "url": "https://cdn.jsdelivr.net/gh/Toperlock/sing-box-geosite@main/rule/gfw.srs",
+        "download_detour": "🟢 直连",
+        "update_interval": "24h0m0s"
       }
     ],
     "final": "🐟 漏网之鱼",
@@ -366,9 +345,6 @@
     },
     "clash_api": {
       "external_controller": "127.0.0.1:9090",
-      "external_ui": "ui",
-      "external_ui_download_url": "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip",
-      "external_ui_download_detour": "🚀 节点选择",
       "default_mode": "Rule"
     }
   }
